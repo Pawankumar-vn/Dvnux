@@ -1,7 +1,14 @@
 import type React from "react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
 import DistroLogo, { type DistroKey } from "./DistroLogo";
+
+const COMPARE_PRESETS: { label: string; distros: DistroKey[] }[] = [
+  { label: "Ubuntu vs Fedora", distros: ["ubuntu", "fedora"] },
+  { label: "Debian vs CentOS", distros: ["debian", "centos"] },
+  { label: "Arch vs Fedora", distros: ["arch", "fedora"] },
+];
 
 interface DistroData {
   name: string;
@@ -409,12 +416,21 @@ const ComparisonTool: React.FC = () => {
                 key={distroKey}
                 className="bg-gray-900/50 rounded-2xl border border-gray-800 p-6"
               >
-                <div className="flex items-center gap-3 mb-5">
-                  <DistroLogo distro={distroKey} size="sm" />
-                  <h3 className="text-lg font-semibold text-white">
-                    {DISTROS_DATA[distroKey].name}
-                  </h3>
-                </div>
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div className="flex items-center gap-3">
+                      <DistroLogo distro={distroKey} size="sm" />
+                      <h3 className="text-lg font-semibold text-white">
+                        {DISTROS_DATA[distroKey].name}
+                      </h3>
+                    </div>
+                    <Link
+                      to={`/distro?distro=${distroKey}`}
+                      className="text-xs text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 shrink-0"
+                    >
+                      Guide
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
 
                 <div className="space-y-4">
                   <div>
@@ -470,6 +486,25 @@ const ComparisonTool: React.FC = () => {
             Select 2 to 3 distributions to compare their features, requirements,
             and ratings side by side.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+            <span className="text-xs text-gray-500 mr-1">Quick compare:</span>
+            {COMPARE_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setSelectedDistros(preset.distros);
+                  setShowComparison(true);
+                  document
+                    .querySelector("#compare")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="px-3 py-1.5 rounded-full bg-gray-900 border border-gray-800 hover:border-gray-600 text-xs text-gray-300 hover:text-white transition-colors cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
           <div className="flex items-center justify-center gap-4 text-sm text-gray-400">
             <span className="tabular-nums">
               Selected: {selectedDistros.length} / 3

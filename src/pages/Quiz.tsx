@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import DistroLogo, { type DistroKey } from "../components/DistroLogo";
 
 interface Question {
@@ -264,20 +264,26 @@ const INITIAL_SCORES: Record<DistroKey, number> = {
 
 export default function QuizPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedHistory, setSelectedHistory] = useState<number[]>([]);
   const [showResults, setShowResults] = useState(false);
-  const [scores, setScores] = useState<Record<DistroKey, number>>({
-    ...INITIAL_SCORES,
-  });
+
+  const computeScores = (history: number[]): Record<DistroKey, number> => {
+    const totals: Record<DistroKey, number> = { ...INITIAL_SCORES };
+    history.forEach((optionIdx, qIdx) => {
+      const opt = QUESTIONS[qIdx]?.options[optionIdx];
+      if (!opt) return;
+      (Object.entries(opt.scores) as [DistroKey, number][]).forEach(
+        ([distro, points]) => {
+          totals[distro] += points;
+        }
+      );
+    });
+    return totals;
+  };
 
   const handleAnswer = (optionIndex: number) => {
-    const selectedOption = QUESTIONS[currentQuestion].options[optionIndex];
-    const newScores = { ...scores };
-    (
-      Object.entries(selectedOption.scores) as [DistroKey, number][]
-    ).forEach(([distro, points]) => {
-      newScores[distro] += points;
-    });
-    setScores(newScores);
+    const updated = [...selectedHistory.slice(0, currentQuestion), optionIndex];
+    setSelectedHistory(updated);
 
     if (currentQuestion < QUESTIONS.length - 1) {
       setCurrentQuestion((prev) => prev + 1);
@@ -287,12 +293,21 @@ export default function QuizPage() {
     }
   };
 
+  const handleBack = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion((prev) => prev - 1);
+    }
+  };
+
   const resetQuiz = () => {
     setCurrentQuestion(0);
+    setSelectedHistory([]);
     setShowResults(false);
-    setScores({ ...INITIAL_SCORES });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const scores = computeScores(selectedHistory);
+  const totalScore = Object.values(scores).reduce((sum, n) => sum + n, 0) || 1;
 
   const results: DistroResult[] = (
     Object.entries(scores) as [DistroKey, number][]
@@ -328,9 +343,16 @@ export default function QuizPage() {
                 <div className="flex justify-center mb-6">
                   <DistroLogo distro={topResult.key} size="xl" />
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
+                <h2 className="text-3xl sm:text-4xl font-bold text-white mb-2">
                   {topResult.name}
                 </h2>
+                <p className="inline-flex items-center px-3 py-1 rounded-full bg-green-950/70 border border-green-700/40 text-green-300 text-xs font-medium mb-4 tabular-nums">
+                  {Math.min(
+                    99,
+                    Math.round((topResult.score / (totalScore * 0.45)) * 100)
+                  )}
+                  % Match
+                </p>
                 <p className="text-lg text-gray-300 mb-4">
                   {topResult.tagline}
                 </p>
@@ -515,6 +537,19 @@ export default function QuizPage() {
                 </button>
               ))}
             </div>
+
+            {currentQuestion > 0 && (
+              <div className="mt-6 pt-5 border-t border-gray-800/80 flex justify-start">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Previous Question
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>

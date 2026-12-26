@@ -1,6 +1,40 @@
 import { useSearchParams } from "react-router-dom";
 import { ArrowRight, Minus, PlayCircle, Plus } from "lucide-react";
 import DistroLogo, { type DistroKey } from "../components/DistroLogo";
+import CopyCommand from "../components/CopyCommand";
+
+const DISTRO_COMMANDS: Record<DistroKey, { label: string; command: string }[]> = {
+  ubuntu: [
+    { label: "Update package list & system", command: "sudo apt update && sudo apt upgrade" },
+    { label: "Install a package", command: "sudo apt install <package>" },
+    { label: "Enable firewall", command: "sudo ufw enable" },
+  ],
+  debian: [
+    { label: "Update package list & system", command: "sudo apt update && sudo apt upgrade" },
+    { label: "Install a package", command: "sudo apt install <package>" },
+    { label: "Clean unused packages", command: "sudo apt autoremove" },
+  ],
+  fedora: [
+    { label: "Update system packages", command: "sudo dnf update" },
+    { label: "Install a package", command: "sudo dnf install <package>" },
+    { label: "Search for a package", command: "dnf search <package>" },
+  ],
+  arch: [
+    { label: "Full system update", command: "sudo pacman -Syu" },
+    { label: "Install a package", command: "sudo pacman -S <package>" },
+    { label: "Search official repos", command: "pacman -Ss <package>" },
+  ],
+  centos: [
+    { label: "Update system packages", command: "sudo dnf update" },
+    { label: "Install EPEL repository", command: "sudo dnf install epel-release" },
+    { label: "Check service status", command: "systemctl status <service>" },
+  ],
+  kali: [
+    { label: "Update tools & system", command: "sudo apt update && sudo apt full-upgrade" },
+    { label: "Install top 10 tools", command: "sudo apt install kali-tools-top10" },
+    { label: "Install a specific tool", command: "sudo apt install <tool>" },
+  ],
+};
 
 interface DistroData {
   name: string;
@@ -758,6 +792,34 @@ export default function DistroPage() {
 
   return (
     <div className="min-h-screen bg-black">
+      {/* Quick Distro Switcher */}
+      <div className="bg-gray-950/90 border-b border-gray-900">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
+          {(Object.keys(DISTRO_DATA) as DistroKey[]).map((key) => {
+            const active = key === selectedDistro;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleDistroChange(key)}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  active
+                    ? "bg-gray-800 text-white border border-gray-700"
+                    : "text-gray-400 hover:text-white hover:bg-gray-900 border border-transparent"
+                }`}
+              >
+                <DistroLogo
+                  distro={key}
+                  size="sm"
+                  className="!w-5 !h-5 !p-0.5 !rounded-full !border-0 !bg-transparent"
+                />
+                <span>{key === "centos" ? "CentOS / Rocky" : DISTRO_DATA[key].name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Hero Section */}
       <section className="bg-black py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -920,6 +982,20 @@ export default function DistroPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+          <div className="mt-10">
+            <h3 className="text-lg font-semibold text-white mb-4">
+              Essential {currentDistro.name} Commands
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {DISTRO_COMMANDS[selectedDistro].map((item) => (
+                <CopyCommand
+                  key={item.command}
+                  label={item.label}
+                  command={item.command}
+                />
+              ))}
             </div>
           </div>
           <div className="mt-10">

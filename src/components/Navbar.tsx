@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { LINUX_LOGO_URL } from "./DistroLogo";
 
 const Navbar: React.FC = () => {
@@ -9,11 +9,10 @@ const Navbar: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
-    { name: "HOME", href: "#hero", isPage: false },
-    { name: "LEARN", href: "/learn", isPage: true },
-    { name: "DISTROS", href: "#cards", isPage: false },
-    { name: "QUIZ", href: "/quiz", isPage: true },
-    { name: "COMPARE", href: "#compare", isPage: false },
+    { name: "Home", href: "#hero", isPage: false },
+    { name: "Learn", href: "/learn", isPage: true },
+    { name: "Distros", href: "#cards", isPage: false },
+    { name: "Compare", href: "#compare", isPage: false },
   ];
 
   const handleNavigation = (href: string, isPage: boolean) => {
@@ -30,7 +29,9 @@ const Navbar: React.FC = () => {
           }
         }
       } else {
-        navigate("/", { state: { scrollTo: href === "#hero" ? undefined : href } });
+        navigate("/", {
+          state: { scrollTo: href === "#hero" ? undefined : href },
+        });
       }
     }
     setIsMenuOpen(false);
@@ -73,13 +74,13 @@ const Navbar: React.FC = () => {
           </button>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
               <button
                 key={item.name}
                 type="button"
                 onClick={() => handleNavigation(item.href, item.isPage)}
-                className={`px-3 py-2 rounded-lg text-xs font-medium tracking-wider transition-colors duration-200 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer ${
                   isActive(item)
                     ? "text-white bg-gray-900"
                     : "text-gray-400 hover:text-white hover:bg-gray-900/60"
@@ -88,6 +89,21 @@ const Navbar: React.FC = () => {
                 {item.name}
               </button>
             ))}
+
+            <div className="w-px h-5 bg-gray-800 mx-2" />
+
+            <button
+              type="button"
+              onClick={() => handleNavigation("/quiz", true)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 inline-flex items-center gap-1.5 cursor-pointer ${
+                location.pathname === "/quiz"
+                  ? "bg-gray-200 text-black"
+                  : "bg-white text-black hover:bg-gray-200"
+              }`}
+            >
+              Take Quiz
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           {/* Mobile menu button */}
@@ -116,7 +132,7 @@ const Navbar: React.FC = () => {
                   key={item.name}
                   type="button"
                   onClick={() => handleNavigation(item.href, item.isPage)}
-                  className={`block px-3 py-2.5 rounded-lg text-sm font-medium tracking-wider transition-colors duration-200 w-full text-left ${
+                  className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 w-full text-left ${
                     isActive(item)
                       ? "text-white bg-gray-800"
                       : "text-gray-400 hover:text-white hover:bg-gray-800/60"
@@ -125,6 +141,14 @@ const Navbar: React.FC = () => {
                   {item.name}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => handleNavigation("/quiz", true)}
+                className="mt-1 w-full bg-white text-black px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                Take Quiz
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
         )}

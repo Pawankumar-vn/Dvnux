@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Terminal } from "lucide-react";
+import CopyCommand from "../components/CopyCommand";
 
 interface LearnLink {
   name: string;
@@ -230,6 +231,30 @@ export default function LearnPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Essential Commands Quick Reference */}
+      <section className="bg-black pt-16 pb-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5 mb-2">
+            <Terminal className="w-5 h-5 text-blue-400" />
+            <h2 className="text-2xl font-bold text-white">
+              Essential Terminal Commands
+            </h2>
+          </div>
+          <p className="text-gray-400 text-sm sm:text-base mb-6">
+            Click any copy icon to grab everyday commands you&apos;ll use on
+            almost every Linux distro.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <CopyCommand label="List files (including hidden)" command="ls -la" />
+            <CopyCommand label="Show current directory" command="pwd" />
+            <CopyCommand label="Create a new folder" command="mkdir my-folder" />
+            <CopyCommand label="Search text in files" command='grep -rn "text" .' />
+            <CopyCommand label="Check disk usage" command="df -h" />
+            <CopyCommand label="Check memory usage" command="free -h" />
           </div>
         </div>
       </section>
