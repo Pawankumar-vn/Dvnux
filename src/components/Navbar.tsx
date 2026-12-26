@@ -1,7 +1,7 @@
-"use client";
-
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { LINUX_LOGO_URL } from "./DistroLogo";
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -14,7 +14,6 @@ const Navbar: React.FC = () => {
     { name: "DISTROS", href: "#cards", isPage: false },
     { name: "QUIZ", href: "/quiz", isPage: true },
     { name: "COMPARE", href: "#compare", isPage: false },
-    { name: "ABOUT", href: "/about", isPage: true },
   ];
 
   const handleNavigation = (href: string, isPage: boolean) => {
@@ -22,89 +21,107 @@ const Navbar: React.FC = () => {
       navigate(href);
     } else if (href.startsWith("#")) {
       if (location.pathname === "/") {
-        const element = document.querySelector(href);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
+        if (href === "#hero") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          const element = document.querySelector(href);
+          if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+          }
         }
       } else {
-        navigate("/", { state: { scrollTo: href } });
+        navigate("/", { state: { scrollTo: href === "#hero" ? undefined : href } });
       }
     }
     setIsMenuOpen(false);
   };
 
   const scrollToTop = () => {
+    setIsMenuOpen(false);
     if (location.pathname === "/") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      navigate("/", { state: { scrollTo: "#hero" } });
+      navigate("/");
     }
   };
 
+  const isActive = (item: { href: string; isPage: boolean }) => {
+    if (item.isPage) {
+      return location.pathname === item.href;
+    }
+    return item.href === "#hero" && location.pathname === "/";
+  };
+
   return (
-    <nav className="bg-black w-full sticky top-0 z-50">
+    <nav className="bg-black/85 backdrop-blur-md border-b border-gray-900 w-full sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex-shrink-0 cursor-pointer" onClick={scrollToTop}>
-            <div className="text-white text-xl sm:text-2xl font-bold">🐧</div>
-          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="flex items-center gap-2.5 cursor-pointer group focus:outline-none"
+          >
+            <img
+              src={LINUX_LOGO_URL}
+              alt="Dvnux Linux logo"
+              className="w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-105"
+            />
+            <span className="text-white text-lg font-semibold tracking-tight">
+              Dvnux
+            </span>
+          </button>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:block">
-            <div className="ml-10 flex items-baseline space-x-4 xl:space-x-8">
-              {navItems.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleNavigation(item.href, item.isPage)}
-                  className="text-gray-400 hover:text-white px-2 xl:px-3 py-2 text-sm font-medium tracking-wider transition-colors duration-200">
-                  {item.name}
-                </button>
-              ))}
-            </div>
+          <div className="hidden md:flex items-center space-x-1 lg:space-x-2">
+            {navItems.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                onClick={() => handleNavigation(item.href, item.isPage)}
+                className={`px-3 py-2 rounded-lg text-xs font-medium tracking-wider transition-colors duration-200 cursor-pointer ${
+                  isActive(item)
+                    ? "text-white bg-gray-900"
+                    : "text-gray-400 hover:text-white hover:bg-gray-900/60"
+                }`}
+              >
+                {item.name}
+              </button>
+            ))}
           </div>
 
           {/* Mobile menu button */}
-          <div className="lg:hidden">
+          <div className="md:hidden">
             <button
               type="button"
-              className="text-gray-400 hover:text-white focus:outline-none p-2"
+              className="text-gray-400 hover:text-white focus:outline-none p-2 rounded-lg hover:bg-gray-900 transition-colors"
               aria-label="Toggle menu"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                {isMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="lg:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900 rounded-lg mt-2">
-              {navItems.map((item, index) => (
+          <div className="md:hidden pb-3">
+            <div className="px-2 pt-2 pb-2 space-y-1 bg-gray-900/95 border border-gray-800 rounded-xl mt-1">
+              {navItems.map((item) => (
                 <button
-                  key={index}
+                  key={item.name}
+                  type="button"
                   onClick={() => handleNavigation(item.href, item.isPage)}
-                  className="text-gray-400 hover:text-white block px-3 py-2 text-base font-medium tracking-wider transition-colors duration-200 w-full text-left">
+                  className={`block px-3 py-2.5 rounded-lg text-sm font-medium tracking-wider transition-colors duration-200 w-full text-left ${
+                    isActive(item)
+                      ? "text-white bg-gray-800"
+                      : "text-gray-400 hover:text-white hover:bg-gray-800/60"
+                  }`}
+                >
                   {item.name}
                 </button>
               ))}

@@ -1,7 +1,6 @@
-"use client";
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
@@ -11,8 +10,7 @@ const HeroSection: React.FC = () => {
     if (introSection) {
       introSection.scrollIntoView({ behavior: "smooth" });
     } else {
-      // If not on home, navigate and then scroll
-      navigate("/#intro");
+      navigate("/", { state: { scrollTo: "#intro" } });
     }
   };
 
@@ -23,54 +21,54 @@ const HeroSection: React.FC = () => {
   return (
     <section
       id="hero"
-      className="relative bg-black min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8">
-      {/* Grid Pattern Background */}
-      <div className="absolute inset-0 opacity-10 sm:opacity-20">
+      className="relative bg-black min-h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8"
+    >
+      {/* Subtle Dot Grid Background */}
+      <div className="absolute inset-0 opacity-20">
         <div
           className="w-full h-full"
           style={{
-            backgroundImage: `radial-gradient(circle, #333 1px, transparent 1px)`,
-            backgroundSize: "30px 30px, 50px 50px",
-            backgroundPosition: "0 0, 25px 25px",
+            backgroundImage: "radial-gradient(circle, #333 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
           }}
         />
       </div>
 
+      {/* Subtle Radial Vignette */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_80%)] pointer-events-none" />
+
       {/* Content */}
-      <div className="relative z-10 max-w-6xl mx-auto text-center">
-        {/* Main Heading */}
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-bold text-white mb-6 sm:mb-8 leading-tight px-4">
+      <div className="relative z-10 max-w-5xl mx-auto text-center py-12">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.08] tracking-tight">
           Gateway to the Linux World
         </h1>
 
-        {/* Subtext */}
-        <p className="text-gray-400 text-base sm:text-lg md:text-xl max-w-4xl mx-auto mb-8 sm:mb-12 leading-relaxed px-4">
-          Dvnux make Linux choice less overwhelming by helping you learn,
+        <p className="text-gray-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+          Dvnux makes choosing Linux less overwhelming by helping you learn,
           compare, and{" "}
           <span className="text-white font-medium">
             choose your distro confidently
           </span>{" "}
-          through a clean, fast, and intuitive way to explore Linux distros.
+          in one clean, fast interface.
         </p>
 
-        {/* Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-12 sm:mb-16 px-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
           <button
+            type="button"
             onClick={scrollToIntro}
-            className="w-full sm:w-auto bg-white text-black px-6 sm:px-8 py-3 sm:py-3 rounded-lg font-medium text-base sm:text-lg hover:bg-gray-100 transition-colors duration-200 min-w-[140px]">
+            className="w-full sm:w-auto bg-white text-black px-7 py-3 rounded-lg font-medium text-base hover:bg-gray-200 transition-colors duration-200 inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
             Get Started
+            <ArrowRight className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={goToLearn}
-            className="w-full sm:w-auto border border-gray-600 text-white px-6 sm:px-8 py-3 sm:py-3 rounded-lg font-medium text-base sm:text-lg hover:border-gray-400 hover:bg-gray-900 transition-all duration-200 min-w-[140px]">
+            className="w-full sm:w-auto border border-gray-700 text-white px-7 py-3 rounded-lg font-medium text-base hover:border-gray-500 hover:bg-gray-900/80 transition-all duration-200 cursor-pointer"
+          >
             Learn Linux
           </button>
         </div>
-      </div>
-
-      {/* Additional subtle grid lines */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="w-full h-full bg-gradient-to-b from-transparent via-gray-800 to-transparent" />
       </div>
     </section>
   );

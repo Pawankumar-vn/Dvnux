@@ -1,61 +1,157 @@
-"use client";
-
 import type React from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { LINUX_LOGO_URL } from "./DistroLogo";
 
 const Footer: React.FC = () => {
-  const footerSections = [
-    {
-      title: "TRY DVNUX ON",
-      links: ["Web", "iOS", "Android"],
-    },
-    {
-      title: "FEATURES",
-      links: ["Distro Explorer", "Recommendation Quiz", "Comparison Tool"],
-    },
-    {
-      title: "ABOUT",
-      links: [
-        { name: "About Dvnux", href: "/about" },
-        { name: "Contact", href: "#" },
-        { name: "News & Updates", href: "#" },
-      ],
-    },
-    {
-      title: "RESOURCES",
-      links: ["Documentation", "Privacy policy", "Security", "Legal", "Status"],
-    },
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleSectionLink = (hash: string) => {
+    if (location.pathname === "/") {
+      const element = document.querySelector(hash);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      navigate("/", { state: { scrollTo: hash } });
+    }
+  };
+
+  const popularDistros = [
+    { name: "Ubuntu", key: "ubuntu" },
+    { name: "Debian", key: "debian" },
+    { name: "Fedora", key: "fedora" },
+    { name: "Arch Linux", key: "arch" },
+    { name: "CentOS / Rocky / Alma", key: "centos" },
+    { name: "Kali Linux", key: "kali" },
   ];
 
   return (
-    <footer className="relative bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
+    <footer className="relative bg-gradient-to-b from-black via-gray-950 to-gray-900/60 text-white border-t border-gray-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
+          {/* Brand */}
+          <div className="space-y-4">
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <img
+                src={LINUX_LOGO_URL}
+                alt="Dvnux logo"
+                className="w-7 h-7 object-contain"
+              />
+              <span className="text-white text-lg font-semibold tracking-tight">
+                Dvnux
+              </span>
+            </Link>
+            <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
+              Learn, compare, and choose the right Linux distribution with
+              confidence.
+            </p>
+          </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12">
-          {footerSections.map((section, index) => (
-            <div key={index} className="space-y-4 sm:space-y-6">
-              <h3 className="text-gray-400 text-xs sm:text-sm font-medium tracking-wider uppercase">
-                {section.title}
-              </h3>
-              <ul className="space-y-3 sm:space-y-4">
-                {section.links.map((link, linkIndex) => (
-                  <li key={linkIndex}>
-                    <a
-                      href={typeof link === "string" ? "#" : link.href}
-                      className="text-white hover:text-gray-300 transition-colors duration-200 text-sm sm:text-base block">
-                      {typeof link === "string" ? link : link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {/* Explore */}
+          <div className="space-y-4">
+            <h3 className="text-gray-400 text-xs font-semibold tracking-wider uppercase">
+              Explore
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  to="/"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/learn"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Learn Linux
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/quiz"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Distro Quiz
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleSectionLink("#compare")}
+                  className="text-gray-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  Compare Distros
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Distributions */}
+          <div className="space-y-4">
+            <h3 className="text-gray-400 text-xs font-semibold tracking-wider uppercase">
+              Distributions
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {popularDistros.map((distro) => (
+                <li key={distro.key}>
+                  <Link
+                    to={`/distro?distro=${distro.key}`}
+                    className="text-gray-300 hover:text-white transition-colors"
+                  >
+                    {distro.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Community */}
+          <div className="space-y-4">
+            <h3 className="text-gray-400 text-xs font-semibold tracking-wider uppercase">
+              Resources
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href="https://github.com/Pawankumar-vn/Dvnux-Project"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  GitHub Repository
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wiki.archlinux.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Arch Wiki
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://help.ubuntu.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Ubuntu Documentation
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-700 text-center">
-          <p className="text-gray-400 text-xs sm:text-sm">
-            © 2025 Dvnux. All rights reserved.
-          </p>
+        <div className="mt-10 pt-6 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+          <p>© {new Date().getFullYear()} Dvnux. All rights reserved.</p>
+          <p>Built for the Linux community</p>
         </div>
       </div>
     </footer>

@@ -1,462 +1,411 @@
-"use client";
-
-import type React from "react";
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import DistroLogo, { type DistroKey } from "../components/DistroLogo";
 
 interface Question {
   id: number;
   question: string;
   options: {
     text: string;
-    scores: Record<string, number>;
+    scores: Partial<Record<DistroKey, number>>;
   }[];
 }
 
 interface DistroResult {
+  key: DistroKey;
   name: string;
   score: number;
-  logo: React.ReactNode;
   tagline: string;
   description: string;
   features: string[];
   installationLink: string;
-  learnMoreLink: string;
 }
+
+const QUESTIONS: Question[] = [
+  {
+    id: 1,
+    question: "What will you primarily use Linux for?",
+    options: [
+      {
+        text: "Desktop / Daily computing",
+        scores: { ubuntu: 3, fedora: 2, debian: 1 },
+      },
+      {
+        text: "Server / Web hosting",
+        scores: { debian: 3, centos: 3, ubuntu: 1 },
+      },
+      {
+        text: "Development / Programming",
+        scores: { ubuntu: 2, fedora: 3, arch: 2 },
+      },
+      { text: "Security / Penetration testing", scores: { kali: 5 } },
+      {
+        text: "Learning Linux deeply",
+        scores: { arch: 3, debian: 2, fedora: 1 },
+      },
+    ],
+  },
+  {
+    id: 2,
+    question: "What's your experience level with Linux?",
+    options: [
+      { text: "Complete beginner", scores: { ubuntu: 3, fedora: 1 } },
+      {
+        text: "Some experience",
+        scores: { ubuntu: 2, fedora: 2, debian: 1 },
+      },
+      {
+        text: "Intermediate user",
+        scores: { fedora: 2, debian: 2, arch: 1 },
+      },
+      {
+        text: "Advanced / Expert",
+        scores: { arch: 3, debian: 2, centos: 1 },
+      },
+    ],
+  },
+  {
+    id: 3,
+    question: "Do you prefer stability or cutting-edge features?",
+    options: [
+      {
+        text: "Maximum stability",
+        scores: { debian: 3, centos: 3, ubuntu: 1 },
+      },
+      { text: "Balanced approach", scores: { ubuntu: 2, fedora: 1 } },
+      { text: "Latest features", scores: { fedora: 3, arch: 2 } },
+      { text: "Bleeding edge", scores: { arch: 3, fedora: 1 } },
+    ],
+  },
+  {
+    id: 4,
+    question: "How important is community support to you?",
+    options: [
+      { text: "Very important", scores: { ubuntu: 3, fedora: 2, arch: 1 } },
+      {
+        text: "Somewhat important",
+        scores: { debian: 2, ubuntu: 1, fedora: 1 },
+      },
+      { text: "I prefer documentation", scores: { arch: 2, debian: 1 } },
+      {
+        text: "I can figure things out myself",
+        scores: { arch: 2, debian: 1 },
+      },
+    ],
+  },
+  {
+    id: 5,
+    question: "How much do you want to customize your system?",
+    options: [
+      {
+        text: "Minimal — just works out of the box",
+        scores: { ubuntu: 3, fedora: 1 },
+      },
+      {
+        text: "Some customization",
+        scores: { ubuntu: 1, fedora: 2, debian: 1 },
+      },
+      { text: "Significant customization", scores: { arch: 2, debian: 1 } },
+      { text: "Complete control over everything", scores: { arch: 3 } },
+    ],
+  },
+  {
+    id: 6,
+    question: "How important is security and privacy?",
+    options: [
+      {
+        text: "Extremely important",
+        scores: { kali: 2, debian: 2, arch: 1 },
+      },
+      { text: "Very important", scores: { debian: 2, fedora: 1, ubuntu: 1 } },
+      { text: "Somewhat important", scores: { ubuntu: 1, fedora: 1 } },
+      { text: "Standard security is fine", scores: { ubuntu: 2, fedora: 1 } },
+    ],
+  },
+  {
+    id: 7,
+    question: "What kind of hardware are you using?",
+    options: [
+      { text: "Old / Low-spec computer", scores: { debian: 3, arch: 2 } },
+      {
+        text: "Average / Mid-range",
+        scores: { ubuntu: 2, fedora: 2, debian: 1 },
+      },
+      {
+        text: "Modern / High-performance",
+        scores: { fedora: 2, ubuntu: 2, arch: 1 },
+      },
+      {
+        text: "Server / Enterprise hardware",
+        scores: { centos: 3, debian: 2 },
+      },
+    ],
+  },
+  {
+    id: 8,
+    question: "How do you prefer to install software?",
+    options: [
+      { text: "Graphical app store", scores: { ubuntu: 3, fedora: 2 } },
+      {
+        text: "Package manager commands",
+        scores: { debian: 2, arch: 2, fedora: 1 },
+      },
+      { text: "Compile from source", scores: { arch: 3, debian: 1 } },
+      {
+        text: "Whatever works best",
+        scores: { ubuntu: 1, fedora: 1, debian: 1 },
+      },
+    ],
+  },
+];
+
+const DISTRO_RESULTS: Record<DistroKey, Omit<DistroResult, "score">> = {
+  ubuntu: {
+    key: "ubuntu",
+    name: "Ubuntu",
+    tagline: "The world's most popular Linux desktop",
+    description:
+      "Ubuntu is great for beginners and experienced users alike. It offers excellent hardware support, a user-friendly interface, and a massive community.",
+    features: [
+      "Beginner-friendly",
+      "Excellent hardware support",
+      "Large community",
+      "Regular updates",
+      "Graphical app store",
+    ],
+    installationLink: "https://ubuntu.com/tutorials/install-ubuntu-desktop",
+  },
+  debian: {
+    key: "debian",
+    name: "Debian",
+    tagline: "The universal operating system",
+    description:
+      "Debian is renowned for its stability and serves as the foundation for many other distributions. Ideal for servers and users who value reliability.",
+    features: [
+      "Rock-solid stability",
+      "Extensive package repository",
+      "Free software focus",
+      "Long-term support",
+    ],
+    installationLink: "https://www.debian.org/releases/stable/installmanual",
+  },
+  fedora: {
+    key: "fedora",
+    name: "Fedora",
+    tagline: "Innovation, freedom, and features",
+    description:
+      "Fedora provides cutting-edge features and the latest software. Ideal for developers and users who want modern Linux technologies.",
+    features: [
+      "Latest software",
+      "Strong security",
+      "Developer-friendly",
+      "Red Hat backing",
+      "Innovation focus",
+    ],
+    installationLink:
+      "https://docs.fedoraproject.org/en-US/fedora/latest/install-guide/",
+  },
+  arch: {
+    key: "arch",
+    name: "Arch Linux",
+    tagline: "A simple, lightweight distribution",
+    description:
+      "Arch Linux is for users who want complete control over their system. It follows a rolling release model with minimal bloat.",
+    features: [
+      "Highly customizable",
+      "Rolling release",
+      "Minimal base system",
+      "Excellent documentation",
+      "DIY approach",
+    ],
+    installationLink: "https://wiki.archlinux.org/title/Installation_guide",
+  },
+  centos: {
+    key: "centos",
+    name: "CentOS / Rocky / AlmaLinux",
+    tagline: "Enterprise-class Linux distributions",
+    description:
+      "Built for servers and enterprise environments, providing long-term stability and Red Hat Enterprise Linux compatibility.",
+    features: [
+      "Enterprise-grade",
+      "Long-term support",
+      "Server optimized",
+      "Red Hat compatible",
+      "Production ready",
+    ],
+    installationLink: "https://rockylinux.org/download",
+  },
+  kali: {
+    key: "kali",
+    name: "Kali Linux",
+    tagline: "The most advanced penetration testing distribution",
+    description:
+      "Kali Linux is designed for cybersecurity professionals, ethical hackers, and penetration testers with hundreds of security tools pre-installed.",
+    features: [
+      "Security tools included",
+      "Penetration testing",
+      "Digital forensics",
+      "Active updates",
+      "Specialized toolkit",
+    ],
+    installationLink: "https://www.kali.org/get-kali/",
+  },
+};
+
+const INITIAL_SCORES: Record<DistroKey, number> = {
+  ubuntu: 0,
+  debian: 0,
+  fedora: 0,
+  arch: 0,
+  centos: 0,
+  kali: 0,
+};
 
 export default function QuizPage() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState<number[]>([]);
   const [showResults, setShowResults] = useState(false);
-  const [scores, setScores] = useState<Record<string, number>>({
-    ubuntu: 0,
-    debian: 0,
-    fedora: 0,
-    arch: 0,
-    centos: 0,
-    kali: 0,
+  const [scores, setScores] = useState<Record<DistroKey, number>>({
+    ...INITIAL_SCORES,
   });
 
-  const questions: Question[] = [
-    {
-      id: 1,
-      question: "What will you primarily use Linux for?",
-      options: [
-        {
-          text: "Desktop / Daily computing",
-          scores: { ubuntu: 3, fedora: 2, debian: 1 },
-        },
-        {
-          text: "Server / Web hosting",
-          scores: { debian: 3, centos: 3, ubuntu: 1 },
-        },
-        {
-          text: "Development / Programming",
-          scores: { ubuntu: 2, fedora: 3, arch: 2 },
-        },
-        { text: "Security / Penetration testing", scores: { kali: 5 } },
-        {
-          text: "Learning Linux deeply",
-          scores: { arch: 3, debian: 2, fedora: 1 },
-        },
-      ],
-    },
-    {
-      id: 2,
-      question: "What's your experience level with Linux?",
-      options: [
-        { text: "Complete beginner", scores: { ubuntu: 3, fedora: 1 } },
-        {
-          text: "Some experience",
-          scores: { ubuntu: 2, fedora: 2, debian: 1 },
-        },
-        {
-          text: "Intermediate user",
-          scores: { fedora: 2, debian: 2, arch: 1 },
-        },
-        {
-          text: "Advanced / Expert",
-          scores: { arch: 3, debian: 2, centos: 1 },
-        },
-      ],
-    },
-    {
-      id: 3,
-      question: "Do you prefer stability or cutting-edge features?",
-      options: [
-        {
-          text: "Maximum stability",
-          scores: { debian: 3, centos: 3, ubuntu: 1 },
-        },
-        { text: "Balanced approach", scores: { ubuntu: 2, fedora: 1 } },
-        { text: "Latest features", scores: { fedora: 3, arch: 2 } },
-        { text: "Bleeding edge", scores: { arch: 3, fedora: 1 } },
-      ],
-    },
-    {
-      id: 4,
-      question: "How important is community support to you?",
-      options: [
-        { text: "Very important", scores: { ubuntu: 3, fedora: 2, arch: 1 } },
-        {
-          text: "Somewhat important",
-          scores: { debian: 2, ubuntu: 1, fedora: 1 },
-        },
-        { text: "I prefer documentation", scores: { arch: 2, debian: 1 } },
-        {
-          text: "I can figure things out myself",
-          scores: { arch: 2, debian: 1 },
-        },
-      ],
-    },
-    {
-      id: 5,
-      question: "How much do you want to customize your system?",
-      options: [
-        {
-          text: "Minimal - just works out of the box",
-          scores: { ubuntu: 3, fedora: 1 },
-        },
-        {
-          text: "Some customization",
-          scores: { ubuntu: 1, fedora: 2, debian: 1 },
-        },
-        { text: "Significant customization", scores: { arch: 2, debian: 1 } },
-        { text: "Complete control over everything", scores: { arch: 3 } },
-      ],
-    },
-    {
-      id: 6,
-      question: "How important is security and privacy?",
-      options: [
-        {
-          text: "Extremely important",
-          scores: { kali: 2, debian: 2, arch: 1 },
-        },
-        { text: "Very important", scores: { debian: 2, fedora: 1, ubuntu: 1 } },
-        { text: "Somewhat important", scores: { ubuntu: 1, fedora: 1 } },
-        { text: "Standard security is fine", scores: { ubuntu: 2, fedora: 1 } },
-      ],
-    },
-    {
-      id: 7,
-      question: "What kind of hardware are you using?",
-      options: [
-        { text: "Old / Low-spec computer", scores: { debian: 3, arch: 2 } },
-        {
-          text: "Average / Mid-range",
-          scores: { ubuntu: 2, fedora: 2, debian: 1 },
-        },
-        {
-          text: "Modern / High-performance",
-          scores: { fedora: 2, ubuntu: 2, arch: 1 },
-        },
-        {
-          text: "Server / Enterprise hardware",
-          scores: { centos: 3, debian: 2 },
-        },
-      ],
-    },
-    {
-      id: 8,
-      question: "How do you prefer to install software?",
-      options: [
-        { text: "Graphical app store", scores: { ubuntu: 3, fedora: 2 } },
-        {
-          text: "Package manager commands",
-          scores: { debian: 2, arch: 2, fedora: 1 },
-        },
-        { text: "Compile from source", scores: { arch: 3, debian: 1 } },
-        {
-          text: "Whatever works best",
-          scores: { ubuntu: 1, fedora: 1, debian: 1 },
-        },
-      ],
-    },
-  ];
-
-  const distroData: Record<string, Omit<DistroResult, "score">> = {
-    ubuntu: {
-      name: "Ubuntu",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center">
-          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
-            <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center">
-              <div className="w-3 h-3 bg-white rounded-full"></div>
-            </div>
-          </div>
-        </div>
-      ),
-      tagline: "The world's most popular Linux desktop",
-      description:
-        "Ubuntu is perfect for beginners and experienced users alike. It offers excellent hardware support, a user-friendly interface, and a massive community for support.",
-      features: [
-        "Beginner-friendly",
-        "Excellent hardware support",
-        "Large community",
-        "Regular updates",
-        "App store",
-      ],
-      installationLink: "https://ubuntu.com/tutorials/install-ubuntu-desktop",
-      learnMoreLink: "/distros/ubuntu",
-    },
-    debian: {
-      name: "Debian",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-red-600 to-pink-600 rounded-lg flex items-center justify-center">
-          <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center transform rotate-45">
-            <div className="w-6 h-6 bg-gradient-to-br from-red-600 to-pink-600 rounded-sm transform -rotate-45"></div>
-          </div>
-        </div>
-      ),
-      tagline: "The universal operating system",
-      description:
-        "Debian is renowned for its stability and is the foundation for many other distributions. It's perfect for servers and users who value reliability above all else.",
-      features: [
-        "Rock-solid stability",
-        "Extensive package repository",
-        "Free software focus",
-        "Long-term support",
-      ],
-      installationLink: "https://www.debian.org/releases/stable/installmanual",
-      learnMoreLink: "/distros/debian",
-    },
-    fedora: {
-      name: "Fedora",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-800 rounded-full flex items-center justify-center">
-          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
-            <div className="text-blue-600 font-bold text-2xl">f</div>
-          </div>
-        </div>
-      ),
-      tagline: "Innovation, freedom, and features",
-      description:
-        "Fedora provides cutting-edge features and the latest software. It's ideal for developers and users who want to experience the newest Linux technologies.",
-      features: [
-        "Latest software",
-        "Strong security",
-        "Developer-friendly",
-        "Red Hat backing",
-        "Innovation focus",
-      ],
-      installationLink:
-        "https://docs.fedoraproject.org/en-US/fedora/latest/install-guide/",
-      learnMoreLink: "/distros/fedora",
-    },
-    arch: {
-      name: "Arch Linux",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center">
-          <div className="w-12 h-12 flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-white rounded-full border-t-transparent transform rotate-45"></div>
-          </div>
-        </div>
-      ),
-      tagline: "A simple, lightweight distribution",
-      description:
-        "Arch Linux is for users who want complete control over their system. It follows a rolling release model and provides the latest software with minimal bloat.",
-      features: [
-        "Highly customizable",
-        "Rolling release",
-        "Minimal base system",
-        "Excellent documentation",
-        "DIY approach",
-      ],
-      installationLink: "https://wiki.archlinux.org/title/Installation_guide",
-      learnMoreLink: "/distros/arch",
-    },
-    centos: {
-      name: "CentOS / Rocky / AlmaLinux",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center">
-          <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
-            <div className="w-6 h-6 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-full"></div>
-          </div>
-        </div>
-      ),
-      tagline: "Enterprise-class Linux distribution",
-      description:
-        "Perfect for servers and enterprise environments. These distributions provide long-term stability and are compatible with Red Hat Enterprise Linux.",
-      features: [
-        "Enterprise-grade",
-        "Long-term support",
-        "Server optimized",
-        "Red Hat compatible",
-        "Production ready",
-      ],
-      installationLink: "https://rockylinux.org/download",
-      learnMoreLink: "/distros/enterprise",
-    },
-    kali: {
-      name: "Kali Linux",
-      logo: (
-        <div className="w-16 h-16 bg-gradient-to-br from-gray-800 to-black rounded-lg flex items-center justify-center">
-          <div className="w-12 h-12 flex items-center justify-center">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-cyan-400 rounded-sm transform rotate-45 flex items-center justify-center">
-              <div className="w-3 h-3 bg-black rounded-full transform -rotate-45"></div>
-            </div>
-          </div>
-        </div>
-      ),
-      tagline: "The most advanced penetration testing distribution",
-      description:
-        "Kali Linux is specifically designed for cybersecurity professionals, ethical hackers, and penetration testers. It comes with hundreds of security tools pre-installed.",
-      features: [
-        "Security tools included",
-        "Penetration testing",
-        "Digital forensics",
-        "Professional support",
-        "Regular updates",
-      ],
-      installationLink: "https://www.kali.org/get-kali/",
-      learnMoreLink: "/distros/kali",
-    },
-  };
-
   const handleAnswer = (optionIndex: number) => {
-    const newAnswers = [...answers, optionIndex];
-    setAnswers(newAnswers);
-
-    // Update scores
-    const selectedOption = questions[currentQuestion].options[optionIndex];
+    const selectedOption = QUESTIONS[currentQuestion].options[optionIndex];
     const newScores = { ...scores };
-    Object.entries(selectedOption.scores).forEach(([distro, points]) => {
+    (
+      Object.entries(selectedOption.scores) as [DistroKey, number][]
+    ).forEach(([distro, points]) => {
       newScores[distro] += points;
     });
     setScores(newScores);
 
-    // Move to next question or show results
-    if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
+    if (currentQuestion < QUESTIONS.length - 1) {
+      setCurrentQuestion((prev) => prev + 1);
     } else {
       setShowResults(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const resetQuiz = () => {
     setCurrentQuestion(0);
-    setAnswers([]);
     setShowResults(false);
-    setScores({
-      ubuntu: 0,
-      debian: 0,
-      fedora: 0,
-      arch: 0,
-      centos: 0,
-      kali: 0,
-    });
+    setScores({ ...INITIAL_SCORES });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const getResults = (): DistroResult[] => {
-    return Object.entries(scores)
-      .map(([key, score]) => ({
-        ...distroData[key],
-        score,
-      }))
-      .sort((a, b) => b.score - a.score)
-      .filter((result) => result.score > 0);
-  };
+  const results: DistroResult[] = (
+    Object.entries(scores) as [DistroKey, number][]
+  )
+    .map(([key, score]) => ({
+      ...DISTRO_RESULTS[key],
+      score,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .filter((result) => result.score > 0);
 
-  const results = getResults();
   const topResult = results[0];
   const secondResult = results[1];
 
-  if (showResults) {
+  if (showResults && topResult) {
     return (
       <div className="min-h-screen bg-black">
-        {/* Results Hero */}
-        <section className="bg-black py-16 sm:py-20">
+        <section className="bg-black py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
+            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight">
               Your Recommended Linux Distro
             </h1>
-            <p className="text-gray-400 text-lg mb-8">
-              Based on your answers, here's what we recommend for you:
+            <p className="text-gray-400 text-base sm:text-lg">
+              Based on your answers, here&apos;s the best match for you.
             </p>
           </div>
         </section>
 
-        {/* Top Recommendation */}
-        <section className="bg-gray-900 py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-black rounded-2xl p-8 sm:p-12 border border-gray-800">
+        <section className="bg-gray-900/50 border-y border-gray-800/80 py-14">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-black rounded-2xl p-8 sm:p-10 border border-gray-800">
               <div className="text-center mb-8">
-                <div className="flex justify-center mb-6">{topResult.logo}</div>
-                <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+                <div className="flex justify-center mb-6">
+                  <DistroLogo distro={topResult.key} size="xl" />
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
                   {topResult.name}
                 </h2>
-                <p className="text-xl text-gray-300 mb-6">
+                <p className="text-lg text-gray-300 mb-4">
                   {topResult.tagline}
                 </p>
-                <p className="text-gray-400 text-lg leading-relaxed">
+                <p className="text-gray-400 text-base leading-relaxed max-w-xl mx-auto">
                   {topResult.description}
                 </p>
               </div>
 
-              {/* Why It Suits You */}
               <div className="mb-8">
-                <h3 className="text-2xl font-bold text-white mb-4">
+                <h3 className="text-lg font-semibold text-white mb-4">
                   Why It Suits You
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {topResult.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-gray-300">{feature}</span>
+                  {topResult.features.map((feature) => (
+                    <div key={feature} className="flex items-center gap-2.5">
+                      <div className="w-2 h-2 bg-green-500 rounded-full shrink-0" />
+                      <span className="text-gray-300 text-sm">{feature}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <a
                   href={topResult.installationLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white text-black px-8 py-3 rounded-lg font-medium text-lg hover:bg-gray-100 transition-colors duration-200 text-center">
-                  Installation Guide →
+                  className="bg-white text-black px-7 py-3 rounded-lg font-medium text-base hover:bg-gray-200 transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  Installation Guide
+                  <ArrowRight className="w-4 h-4" />
                 </a>
-                <a
-                  href={topResult.learnMoreLink}
-                  className="border border-gray-600 text-white px-8 py-3 rounded-lg font-medium text-lg hover:border-gray-400 hover:bg-gray-900 transition-all duration-200 text-center">
-                  Learn More
-                </a>
+                <Link
+                  to={`/distro?distro=${topResult.key}`}
+                  className="border border-gray-700 text-white px-7 py-3 rounded-lg font-medium text-base hover:border-gray-500 hover:bg-gray-900 transition-colors text-center"
+                >
+                  View Details
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Second Choice */}
         {secondResult && (
-          <section className="bg-black py-16">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="text-2xl font-bold text-white mb-8 text-center">
+          <section className="bg-black py-14">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h2 className="text-xl font-bold text-white mb-6 text-center">
                 Alternative Recommendation
               </h2>
-              <div className="bg-gray-900 rounded-2xl p-6 sm:p-8 border border-gray-800">
-                <div className="flex flex-col sm:flex-row items-center gap-6">
-                  <div className="flex-shrink-0">{secondResult.logo}</div>
-                  <div className="text-center sm:text-left">
-                    <h3 className="text-xl font-bold text-white mb-2">
-                      {secondResult.name}
-                    </h3>
-                    <p className="text-gray-300 mb-4">{secondResult.tagline}</p>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <a
-                        href={secondResult.installationLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-400 hover:text-blue-300 text-sm">
-                        Installation Guide →
-                      </a>
-                      <a
-                        href={secondResult.learnMoreLink}
-                        className="text-blue-400 hover:text-blue-300 text-sm">
-                        Learn More →
-                      </a>
-                    </div>
+              <div className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800 flex flex-col sm:flex-row items-center gap-6">
+                <DistroLogo distro={secondResult.key} size="lg" />
+                <div className="text-center sm:text-left">
+                  <h3 className="text-xl font-semibold text-white mb-1.5">
+                    {secondResult.name}
+                  </h3>
+                  <p className="text-gray-400 text-sm mb-3">
+                    {secondResult.tagline}
+                  </p>
+                  <div className="flex flex-wrap justify-center sm:justify-start gap-4 text-sm">
+                    <a
+                      href={secondResult.installationLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                    >
+                      Installation Guide
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                    <Link
+                      to={`/distro?distro=${secondResult.key}`}
+                      className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                    >
+                      View Details
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -464,37 +413,42 @@ export default function QuizPage() {
           </section>
         )}
 
-        {/* Learn More Resources */}
-        <section className="bg-gray-900 py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl font-bold text-white mb-8">
+        <section className="bg-gray-900/50 border-t border-gray-800/80 py-14">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold text-white mb-8 text-center">
               Continue Your Linux Journey
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <a
-                href="/learn"
-                className="bg-black rounded-xl p-6 border border-gray-800 hover:border-gray-600 transition-colors duration-200">
-                <h3 className="text-lg font-bold text-white mb-2">
-                  Documentation
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <Link
+                to="/learn"
+                className="bg-black rounded-2xl p-6 border border-gray-800 hover:border-gray-600 transition-colors text-center"
+              >
+                <h3 className="text-base font-semibold text-white mb-1.5">
+                  Learn Linux
                 </h3>
                 <p className="text-gray-400 text-sm">
-                  Complete beginner guides and tutorials
+                  Beginner guides and resources
                 </p>
-              </a>
-              <a
-                href="#compare"
-                className="bg-black rounded-xl p-6 border border-gray-800 hover:border-gray-600 transition-colors duration-200">
-                <h3 className="text-lg font-bold text-white mb-2">
+              </Link>
+              <Link
+                to="/"
+                state={{ scrollTo: "#compare" }}
+                className="bg-black rounded-2xl p-6 border border-gray-800 hover:border-gray-600 transition-colors text-center"
+              >
+                <h3 className="text-base font-semibold text-white mb-1.5">
                   Compare Distros
                 </h3>
                 <p className="text-gray-400 text-sm">
                   Side-by-side feature comparison
                 </p>
-              </a>
+              </Link>
               <button
+                type="button"
                 onClick={resetQuiz}
-                className="bg-black rounded-xl p-6 border border-gray-800 hover:border-gray-600 transition-colors duration-200">
-                <h3 className="text-lg font-bold text-white mb-2">
+                className="bg-black rounded-2xl p-6 border border-gray-800 hover:border-gray-600 transition-colors text-center cursor-pointer flex flex-col items-center"
+              >
+                <h3 className="text-base font-semibold text-white mb-1.5 inline-flex items-center gap-1.5">
+                  <RotateCcw className="w-4 h-4" />
                   Retake Quiz
                 </h3>
                 <p className="text-gray-400 text-sm">
@@ -510,50 +464,51 @@ export default function QuizPage() {
 
   return (
     <div className="min-h-screen bg-black">
-      {/* Quiz Hero */}
-      <section className="bg-black py-16 sm:py-20">
+      <section className="bg-black py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
-            Find the Best Linux Distro for You!
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight">
+            Find the Best Linux Distro for You
           </h1>
-          <p className="text-gray-400 text-lg mb-8">
-            Answer a few questions and we'll recommend the Linux distro that
-            fits your needs.
+          <p className="text-gray-400 text-base sm:text-lg mb-8">
+            Answer a few quick questions and we&apos;ll recommend the distro
+            that fits your workflow.
           </p>
-          <div className="flex items-center justify-center gap-4 text-sm text-gray-500">
-            <span>
-              Question {currentQuestion + 1} of {questions.length}
+          <div className="flex items-center justify-center gap-4 text-sm text-gray-400">
+            <span className="tabular-nums">
+              Question {currentQuestion + 1} of {QUESTIONS.length}
             </span>
-            <div className="w-32 bg-gray-800 rounded-full h-2">
+            <div className="w-36 bg-gray-800 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-300"
                 style={{
-                  width: `${((currentQuestion + 1) / questions.length) * 100}%`,
-                }}></div>
+                  width: `${((currentQuestion + 1) / QUESTIONS.length) * 100}%`,
+                }}
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quiz Question */}
-      <section className="bg-gray-900 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-black rounded-2xl p-8 sm:p-12 border border-gray-800">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8 text-center">
-              {questions[currentQuestion].question}
+      <section className="bg-gray-900/50 border-t border-gray-800/80 py-14">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-black rounded-2xl p-6 sm:p-10 border border-gray-800">
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-7 text-center">
+              {QUESTIONS[currentQuestion].question}
             </h2>
 
-            <div className="space-y-4">
-              {questions[currentQuestion].options.map((option, index) => (
+            <div className="space-y-3">
+              {QUESTIONS[currentQuestion].options.map((option, index) => (
                 <button
-                  key={index}
+                  key={option.text}
+                  type="button"
                   onClick={() => handleAnswer(index)}
-                  className="w-full bg-gray-900 border border-gray-700 rounded-xl p-4 sm:p-6 text-left hover:border-gray-500 hover:bg-gray-800 transition-all duration-200 group">
-                  <div className="flex items-center gap-4">
-                    <div className="w-6 h-6 border-2 border-gray-600 rounded-full group-hover:border-blue-500 transition-colors duration-200 flex items-center justify-center">
-                      <div className="w-2 h-2 bg-transparent group-hover:bg-blue-500 rounded-full transition-colors duration-200"></div>
+                  className="w-full bg-gray-900/70 border border-gray-800 rounded-xl p-4 sm:p-5 text-left hover:border-blue-500/60 hover:bg-gray-900 transition-all duration-200 group cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-5 h-5 border-2 border-gray-600 rounded-full group-hover:border-blue-500 transition-colors flex items-center justify-center shrink-0">
+                      <div className="w-2 h-2 bg-transparent group-hover:bg-blue-500 rounded-full transition-colors" />
                     </div>
-                    <span className="text-white text-lg group-hover:text-gray-100">
+                    <span className="text-gray-100 text-base sm:text-lg">
                       {option.text}
                     </span>
                   </div>

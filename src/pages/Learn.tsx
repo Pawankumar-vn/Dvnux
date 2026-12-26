@@ -1,15 +1,24 @@
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+
+interface LearnLink {
+  name: string;
+  href: string;
+  external?: boolean;
+}
+
 export default function LearnPage() {
-  const sections = [
+  const sections: { title: string; subtitle: string; links: LearnLink[] }[] = [
     {
       title: "Linux Distributions",
-      subtitle: "Overview of Popular Distros",
+      subtitle: "Overview of popular distros",
       links: [
-        { name: "Ubuntu", href: "/distros/ubuntu" },
-        { name: "Debian", href: "/distros/debian" },
-        { name: "Fedora", href: "/distros/fedora" },
-        { name: "Arch", href: "/distros/arch" },
-        { name: "Kali", href: "/distros/kali" },
-        { name: "CentOS/Rocky/AlmaLinux", href: "/distros/enterprise" },
+        { name: "Ubuntu", href: "/distro?distro=ubuntu" },
+        { name: "Debian", href: "/distro?distro=debian" },
+        { name: "Fedora", href: "/distro?distro=fedora" },
+        { name: "Arch Linux", href: "/distro?distro=arch" },
+        { name: "Kali Linux", href: "/distro?distro=kali" },
+        { name: "CentOS / Rocky / AlmaLinux", href: "/distro?distro=centos" },
       ],
     },
     {
@@ -19,32 +28,38 @@ export default function LearnPage() {
         {
           name: "Navigation: ls, cd, pwd",
           href: "https://linuxcommand.org/lc3_lts0020.php",
+          external: true,
         },
         {
           name: "File Operations: cp, mv, rm, touch, mkdir",
           href: "https://linuxcommand.org/lc3_lts0050.php",
+          external: true,
         },
         {
           name: "Process & System: top, ps, kill, df, free",
           href: "https://linuxcommand.org/lc3_lts0100.php",
+          external: true,
         },
       ],
     },
     {
-      title: "Installation / Setup",
+      title: "Installation & Setup",
       subtitle: "Get Linux running on your system",
       links: [
         {
-          name: "Install Linux in Virtual Machine",
+          name: "Install Linux in VirtualBox",
           href: "https://www.virtualbox.org/wiki/Downloads",
+          external: true,
         },
         {
           name: "Install Ubuntu Desktop",
           href: "https://ubuntu.com/tutorials/install-ubuntu-desktop",
+          external: true,
         },
         {
           name: "Dual Boot Setup",
           href: "https://help.ubuntu.com/community/WindowsDualBoot",
+          external: true,
         },
       ],
     },
@@ -52,19 +67,30 @@ export default function LearnPage() {
       title: "Learning Resources",
       subtitle: "Comprehensive tutorials and courses",
       links: [
-        { name: "Linux Journey", href: "https://linuxjourney.com/" },
-        { name: "Linux Survival", href: "https://linuxsurvival.com/" },
+        {
+          name: "Linux Journey",
+          href: "https://linuxjourney.com/",
+          external: true,
+        },
+        {
+          name: "Linux Survival",
+          href: "https://linuxsurvival.com/",
+          external: true,
+        },
         {
           name: "TutorialsPoint Linux Fundamentals",
           href: "https://www.tutorialspoint.com/unix/index.htm",
+          external: true,
         },
         {
           name: "FreeCodeCamp Linux for Beginners",
           href: "https://www.youtube.com/watch?v=sWbUDq4S6Y8",
+          external: true,
         },
         {
-          name: "The Linux Foundation – Intro Course",
+          name: "The Linux Foundation Training",
           href: "https://training.linuxfoundation.org/",
+          external: true,
         },
       ],
     },
@@ -75,18 +101,22 @@ export default function LearnPage() {
         {
           name: "OverTheWire Bandit",
           href: "https://overthewire.org/wargames/bandit/",
+          external: true,
         },
         {
-          name: "Set up a personal web server",
+          name: "DigitalOcean Tutorials",
           href: "https://www.digitalocean.com/community/tutorials",
+          external: true,
         },
         {
-          name: "Create basic shell scripts",
+          name: "Shell Scripting Tutorial",
           href: "https://www.shellscript.sh/",
+          external: true,
         },
         {
-          name: "File management exercises",
+          name: "Learning the Shell",
           href: "https://linuxcommand.org/lc3_learning_the_shell.php",
+          external: true,
         },
       ],
     },
@@ -94,80 +124,110 @@ export default function LearnPage() {
       title: "Community & Help",
       subtitle: "Get help from the Linux community",
       links: [
-        { name: "Ask Ubuntu", href: "https://askubuntu.com/" },
-        { name: "LinuxQuestions.org", href: "https://www.linuxquestions.org/" },
         {
-          name: "Reddit – r/linux4noobs",
+          name: "Ask Ubuntu",
+          href: "https://askubuntu.com/",
+          external: true,
+        },
+        {
+          name: "LinuxQuestions.org",
+          href: "https://www.linuxquestions.org/",
+          external: true,
+        },
+        {
+          name: "Reddit — r/linux4noobs",
           href: "https://www.reddit.com/r/linux4noobs/",
+          external: true,
         },
         {
-          name: "Arch Wiki – Beginner Guides",
+          name: "Arch Wiki — General Recommendations",
           href: "https://wiki.archlinux.org/title/General_recommendations",
+          external: true,
         },
-        { name: "Ubuntu Documentation", href: "https://help.ubuntu.com/" },
+        {
+          name: "Ubuntu Documentation",
+          href: "https://help.ubuntu.com/",
+          external: true,
+        },
       ],
     },
   ];
 
+  const scrollToResources = () => {
+    document
+      .querySelector("#resources")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="min-h-screen bg-black">
-      {/* <Navbar /> */}
-
       {/* Hero Section */}
       <section className="bg-black py-16 sm:py-20 lg:py-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
-            Learn Linux: Beginner's Guide
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 tracking-tight">
+            Learn Linux: Beginner&apos;s Guide
           </h1>
-          <p className="text-gray-400 text-lg sm:text-xl mb-8 max-w-3xl mx-auto">
-            Step-by-step tutorials, commands, and resources to start your Linux
-            journey.
+          <p className="text-gray-400 text-base sm:text-xl mb-8 max-w-2xl mx-auto">
+            Step-by-step tutorials, essential commands, and trusted resources to
+            start your Linux journey.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/getting-started"
-              className="bg-white text-black px-8 py-3 rounded-lg font-medium text-lg hover:bg-gray-100 transition-colors duration-200">
-              Get Started
-            </a>
-            <a
-              href="/tutorials"
-              className="border border-gray-600 text-white px-8 py-3 rounded-lg font-medium text-lg hover:border-gray-400 hover:bg-gray-900 transition-all duration-200">
-              Tutorials
-            </a>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+            <button
+              type="button"
+              onClick={scrollToResources}
+              className="bg-white text-black px-7 py-3 rounded-lg font-medium text-base hover:bg-gray-200 transition-colors duration-200 cursor-pointer"
+            >
+              Browse Resources
+            </button>
+            <Link
+              to="/quiz"
+              className="border border-gray-700 text-white px-7 py-3 rounded-lg font-medium text-base hover:border-gray-500 hover:bg-gray-900/80 transition-all duration-200 inline-flex items-center justify-center gap-2"
+            >
+              Take Distro Quiz
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>
 
       {/* Introduction */}
-      <section className="bg-gray-900 py-16">
+      <section className="bg-gray-900/50 border-y border-gray-800/80 py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-white mb-3">
                 What is Linux?
               </h2>
-              <p className="text-gray-300 mb-4">
+              <p className="text-gray-300 text-sm sm:text-base mb-4 leading-relaxed">
                 Linux is an open-source operating system kernel powering
-                desktops, servers, and embedded systems.
+                desktops, servers, cloud infrastructure, and embedded systems.
               </p>
               <a
                 href="https://en.wikipedia.org/wiki/Linux"
-                className="text-blue-400 hover:text-blue-300">
-                Wikipedia – Linux →
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-sm font-medium"
+              >
+                Wikipedia — Linux
+                <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-white mb-3">
                 Why Learn Linux?
               </h2>
-              <p className="text-gray-300 mb-4">
-                Essential for programming, servers, cybersecurity, and system
-                administration.
+              <p className="text-gray-300 text-sm sm:text-base mb-4 leading-relaxed">
+                Essential for software development, server administration,
+                DevOps, cloud engineering, and cybersecurity.
               </p>
               <a
-                href="https://www.linux.org/pages/download/"
-                className="text-blue-400 hover:text-blue-300">
-                Why Linux →
+                href="https://linuxfoundation.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-sm font-medium"
+              >
+                The Linux Foundation
+                <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
@@ -175,33 +235,40 @@ export default function LearnPage() {
       </section>
 
       {/* Main Content Sections */}
-      <section className="bg-black py-16">
+      <section id="resources" className="bg-black py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {sections.map((section, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sections.map((section) => (
               <div
-                key={index}
-                className="bg-gray-900 rounded-xl p-6 border border-gray-800">
-                <h3 className="text-xl font-bold text-white mb-2">
+                key={section.title}
+                className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800 hover:border-gray-700 transition-colors"
+              >
+                <h3 className="text-lg font-semibold text-white mb-1.5">
                   {section.title}
                 </h3>
                 <p className="text-gray-400 text-sm mb-4">{section.subtitle}</p>
-                <ul className="space-y-2">
-                  {section.links.map((link, linkIndex) => (
-                    <li key={linkIndex}>
-                      <a
-                        href={link.href}
-                        className="text-blue-400 hover:text-blue-300 text-sm transition-colors duration-200"
-                        target={
-                          link.href.startsWith("http") ? "_blank" : "_self"
-                        }
-                        rel={
-                          link.href.startsWith("http")
-                            ? "noopener noreferrer"
-                            : undefined
-                        }>
-                        {link.name} →
-                      </a>
+                <ul className="space-y-2.5">
+                  {section.links.map((link) => (
+                    <li key={link.name}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-sm transition-colors"
+                        >
+                          <span>{link.name}</span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </a>
+                      ) : (
+                        <Link
+                          to={link.href}
+                          className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-sm transition-colors"
+                        >
+                          <span>{link.name}</span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -212,86 +279,110 @@ export default function LearnPage() {
       </section>
 
       {/* Next Steps */}
-      <section className="bg-gray-900 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-6">Next Steps</h2>
+      <section className="bg-gray-900/50 border-t border-gray-800/80 py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8 text-center">
+            Next Steps
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-black rounded-xl p-6 border border-gray-800">
-              <h3 className="text-lg font-bold text-white mb-3">
+            <div className="bg-black rounded-2xl p-6 border border-gray-800">
+              <h3 className="text-base font-semibold text-white mb-3">
                 Advanced Topics
               </h3>
               <ul className="space-y-2 text-sm">
                 <li>
                   <a
                     href="https://tldp.org/LDP/Bash-Beginners-Guide/html/"
-                    className="text-blue-400 hover:text-blue-300">
-                    Learn Bash scripting →
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Bash Scripting Guide
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </li>
                 <li>
                   <a
                     href="https://www.digitalocean.com/community/tutorials"
-                    className="text-blue-400 hover:text-blue-300">
-                    Server administration →
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Server Administration
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </li>
                 <li>
-                  <a
-                    href="/distros/kali"
-                    className="text-blue-400 hover:text-blue-300">
-                    Security & penetration testing →
-                  </a>
+                  <Link
+                    to="/distro?distro=kali"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Security &amp; Pentesting
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </li>
               </ul>
             </div>
-            <div className="bg-black rounded-xl p-6 border border-gray-800">
-              <h3 className="text-lg font-bold text-white mb-3">
+
+            <div className="bg-black rounded-2xl p-6 border border-gray-800">
+              <h3 className="text-base font-semibold text-white mb-3">
                 Certifications
               </h3>
               <ul className="space-y-2 text-sm">
                 <li>
                   <a
                     href="https://training.linuxfoundation.org/"
-                    className="text-blue-400 hover:text-blue-300">
-                    Linux Foundation Certified →
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Linux Foundation Certified
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </li>
                 <li>
                   <a
                     href="https://www.redhat.com/en/services/certification"
-                    className="text-blue-400 hover:text-blue-300">
-                    Red Hat Certification →
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Red Hat Certification
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </li>
               </ul>
             </div>
-            <div className="bg-black rounded-xl p-6 border border-gray-800">
-              <h3 className="text-lg font-bold text-white mb-3">
-                Career Paths
+
+            <div className="bg-black rounded-2xl p-6 border border-gray-800">
+              <h3 className="text-base font-semibold text-white mb-3">
+                Explore Dvnux
               </h3>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="#" className="text-blue-400 hover:text-blue-300">
-                    System Administrator →
-                  </a>
+                  <Link
+                    to="/quiz"
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Find Your Distro Quiz
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </li>
                 <li>
-                  <a href="#" className="text-blue-400 hover:text-blue-300">
-                    DevOps Engineer →
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="text-blue-400 hover:text-blue-300">
-                    Security Specialist →
-                  </a>
+                  <Link
+                    to="/"
+                    state={{ scrollTo: "#compare" }}
+                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300"
+                  >
+                    Compare Distributions
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </li>
               </ul>
             </div>
           </div>
         </div>
       </section>
-
-      {/* <Footer /> */}
     </div>
   );
 }
