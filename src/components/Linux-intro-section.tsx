@@ -78,7 +78,10 @@ const LinuxIntroSection: React.FC = () => {
   ];
 
   return (
-    <section id="intro" className="bg-black py-16 sm:py-20 lg:py-24">
+    <section
+      id="intro"
+      className="bg-[#050507] py-16 sm:py-20 lg:py-24 border-t border-zinc-900/80"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 tracking-tight">
@@ -94,7 +97,7 @@ const LinuxIntroSection: React.FC = () => {
           {linuxFeatures.map((feature) => (
             <div
               key={feature.title}
-              className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 sm:p-7 hover:border-gray-700 hover:bg-gray-900/80 transition-all duration-300 flex flex-col"
+              className="bg-zinc-950/80 border border-zinc-800/80 rounded-2xl p-6 sm:p-7 hover:border-zinc-700 hover:bg-zinc-900/60 transition-all duration-300 flex flex-col"
             >
               <div className="mb-5">{feature.icon}</div>
 

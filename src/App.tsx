@@ -15,7 +15,7 @@ import NotFoundPage from "./pages/NotFound";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col">
       <ScrollToTop />
       <Navbar />
 

@@ -104,7 +104,7 @@ const CardsSection: React.FC = () => {
   return (
     <section
       id="cards"
-      className="bg-black py-16 sm:py-20 lg:py-24 border-t border-gray-900/80"
+      className="bg-[#050507] py-16 sm:py-20 lg:py-24 border-t border-zinc-900/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10 sm:mb-12">
@@ -141,7 +141,7 @@ const CardsSection: React.FC = () => {
               key={distro.key}
               type="button"
               onClick={() => navigate(`/distro?distro=${distro.key}`)}
-              className="relative group text-left bg-gray-900/50 border border-gray-800 rounded-2xl p-6 sm:p-7 hover:border-gray-600 hover:bg-gray-900/80 transition-all duration-300 cursor-pointer flex flex-col"
+              className="relative group text-left bg-zinc-950/80 border border-zinc-800/80 rounded-2xl p-6 sm:p-7 hover:border-zinc-600 hover:bg-zinc-900/60 transition-all duration-300 cursor-pointer flex flex-col"
             >
               <div className="flex items-start justify-between gap-3 mb-5">
                 <div className="transition-transform duration-300 group-hover:scale-105">

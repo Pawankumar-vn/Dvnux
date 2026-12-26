@@ -54,7 +54,7 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="bg-black/85 backdrop-blur-md border-b border-gray-900 w-full sticky top-0 z-50">
+    <nav className="bg-[#050507]/80 backdrop-blur-xl border-b border-zinc-800/80 w-full sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -82,8 +82,8 @@ const Navbar: React.FC = () => {
                 onClick={() => handleNavigation(item.href, item.isPage)}
                 className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer ${
                   isActive(item)
-                    ? "text-white bg-gray-900"
-                    : "text-gray-400 hover:text-white hover:bg-gray-900/60"
+                    ? "text-white bg-zinc-900 border border-zinc-800"
+                    : "text-zinc-400 hover:text-white hover:bg-zinc-900/70 border border-transparent"
                 }`}
               >
                 {item.name}
