@@ -2,7 +2,7 @@
 
 Dvnux helps beginners and developers learn, compare, and choose Linux distributions without the confusion.
 
-**Live Demo:** [https://pawankumar-vn.github.io/Dvnux-Project/](https://pawankumar-vn.github.io/Dvnux-Project/)
+**Live Demo:** [https://dvnux.vercel.app](https://dvnux.vercel.app)
 
 ## About
 With hundreds of Linux distributions available, picking the right one can feel overwhelming. Dvnux makes it simpler by bringing together distro comparisons, clear guides, and practical resources in one clean, fast interface.
